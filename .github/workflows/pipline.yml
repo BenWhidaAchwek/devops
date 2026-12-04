@@ -1,0 +1,38 @@
+
+name: TaskFlow CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Run Tests
+    uses: ./.github/workflows/test.yml
+
+  build:
+    name: Build Applications
+    needs: tests
+    uses: ./.github/workflows/build.yml
+
+  docker-hub:
+    name: Publish Docker Images
+    needs: build
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/dockerhub.yml
+    secrets: inherit
+
+  deploy:
+    name: Deploy to Kubernetes
+    needs: docker-hub
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/deployment.yml
+    secrets: inherit

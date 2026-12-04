@@ -1,0 +1,70 @@
+
+name: TaskFlow Tests
+
+# Ce workflow peut être appelé par le workflow principal ci-cd.yml
+on:
+  workflow_call:
+
+jobs:
+
+  # ==========================================
+  # TESTS BACKEND
+  # ==========================================
+
+  backend-tests:
+    name: Backend Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      # Récupérer le code du projet GitHub
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Installer Node.js version 22
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      # Installer les dépendances Backend
+      - name: Install Backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      # Exécuter les 14 tests Backend
+      - name: Run Backend tests
+        working-directory: backend
+        run: npm test
+
+  # ==========================================
+  # TESTS FRONTEND
+  # ==========================================
+
+  frontend-tests:
+    name: Frontend Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      # Récupérer le code du projet GitHub
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Installer Node.js version 22
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # Installer les dépendances Frontend
+      - name: Install Frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      # Exécuter les 4 tests Frontend
+      - name: Run Frontend tests
+        working-directory: frontend
+        run: npm test

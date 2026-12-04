@@ -1,0 +1,49 @@
+
+services:
+
+  # Database
+  database:
+    image: postgres:15
+    container_name: taskflow-db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: devops_PJ
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./dataset/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  # Backend
+  backend:
+    build: ./backend
+    container_name: taskflow-backend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      DB_HOST: database
+      DB_PORT: 5432
+      DB_NAME: devops_PJ
+      DB_USER: postgres
+      DB_PASSWORD: admin
+    depends_on:
+      - database
+
+  # Frontend
+  frontend:
+    build: ./frontend
+    container_name: taskflow-frontend
+    restart: always
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+
+volumes:
+  - postgres_data:/var/lib/postgresql/data
+  - ./dataset/init.sql:/docker-entrypoint-initdb.d/init.sql:ro

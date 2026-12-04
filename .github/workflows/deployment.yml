@@ -1,0 +1,43 @@
+
+name: TaskFlow Kubernetes Deployment
+
+on:
+  workflow_call:
+
+jobs:
+  deploy:
+    name: Deploy to Minikube
+    runs-on: self-hosted
+
+    steps:
+      # Récupérer le projet depuis GitHub
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Vérifier la connexion avec Kubernetes
+      - name: Check Kubernetes connection
+        run: kubectl get nodes
+
+      # Appliquer les configurations Kubernetes
+      - name: Apply Kubernetes manifests
+        run: kubectl apply -f kubernets/
+
+      # Mettre à jour l'image du Backend
+      - name: Update Backend image
+        run: kubectl set image deployment/backend backend=${{ secrets.DOCKERHUB_USERNAME }}/taskflow-backend:${{ github.sha }}
+
+      # Mettre à jour l'image du Frontend
+      - name: Update Frontend image
+        run: kubectl set image deployment/frontend frontend=${{ secrets.DOCKERHUB_USERNAME }}/taskflow-frontend:${{ github.sha }}
+
+      # Attendre la mise à jour du Backend
+      - name: Wait for Backend rollout
+        run: kubectl rollout status deployment/backend --timeout=180s
+
+      # Attendre la mise à jour du Frontend
+      - name: Wait for Frontend rollout
+        run: kubectl rollout status deployment/frontend --timeout=180s
+
+      # Vérifier les Pods
+      - name: Verify deployment
+        run: kubectl get pods
